@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Order</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f7f4ef; color: #222; padding-bottom: 110px; }
+  header { background: linear-gradient(135deg, #c0392b, #e67e22); color: #fff; padding: 22px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 6px 0 0; opacity: .9; font-size: 14px; }
+  main { max-width: 680px; margin: auto; padding: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px #0001; }
+  h2 { margin: 0 0 12px; font-size: 18px; color: #c0392b; }
+  input, select, textarea { width: 100%; padding: 12px; font-size: 15px; border: 1px solid #ddd; border-radius: 10px; margin-top: 8px; font-family: inherit; }
+  textarea { resize: vertical; }
+  button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 15px; cursor: pointer; background: #c0392b; color: #fff; font-weight: 600; }
+  button.light { background: #f0ebe4; color: #333; }
+  button.green { background: #2da44e; }
+  button.small { padding: 6px 12px; font-size: 13px; }
+  button:disabled { background: #bbb; cursor: not-allowed; }
+  .filters { display: flex; gap: 8px; margin-bottom: 12px; }
+  .filters button { flex: 1; }
+  .filters button.active { background: #222; color: #fff; }
+  .dish { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; }
+  .dish:last-child { border-bottom: 0; }
+  .dish.off { opacity: .5; }
+  .dname { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .dcat { font-size: 12px; color: #888; margin-top: 2px; }
+  .dprice { font-weight: 700; margin-top: 4px; }
+  .tag { width: 14px; height: 14px; border: 2px solid; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tag i { width: 7px; height: 7px; border-radius: 50%; }
+  .veg { border-color: #2da44e; } .veg i { background: #2da44e; }
+  .nonveg { border-color: #d1242f; } .nonveg i { background: #d1242f; }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty span { min-width: 18px; text-align: center; font-weight: 700; }
+  .qty button { padding: 6px 12px; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .cart-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+  .total { font-size: 18px; font-weight: 700; margin-top: 10px; display: flex; justify-content: space-between; }
+  .hidden { display: none !important; }
+  .pay-opt { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; margin-top: 8px; cursor: pointer; }
+  .pay-opt input { width: auto; margin: 0; }
+  .pay-opt.sel { border-color: #c0392b; background: #fdf1ef; }
+  #qr { display: block; margin: 12px auto; width: 200px; height: 200px; border-radius: 10px; border: 1px solid #ddd; }
+  .stars { font-size: 34px; color: #ccc; cursor: pointer; user-select: none; text-align: center; }
+  .stars span.on { color: #f5a623; }
+  .review { padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+  .msg { font-size: 14px; color: #555; margin-top: 8px; min-height: 18px; text-align: center; }
+  .adm { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; flex-wrap: wrap; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #222; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+  .success { text-align: center; padding: 20px; }
+  .success h3 { color: #2da44e; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="restName"></h1>
+  <p id="headerInfo"></p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Menu</h2>
+    <div class="filters">
+      <button class="light active" data-f="all" onclick="setFilter('all')">Sab</button>
+      <button class="light" data-f="veg" onclick="setFilter('veg')">Veg</button>
+      <button class="light" data-f="nonveg" onclick="setFilter('nonveg')">Non-Veg</button>
+    </div>
+    <div id="menu"><p class="msg">Menu load ho raha hai...</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Aapka Cart</h2>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal"></div>
+    <div id="tableBox" class="hidden">
+      <input id="tableNo" type="number" min="1" placeholder="Table number daalo" inputmode="numeric">
+    </div>
+    <button id="orderBtn" class="green" style="width:100%;margin-top:12px" onclick="startOrder()" disabled>Order place karo</button>
+  </div>
+
+  <div class="card hidden" id="payCard">
+    <h2>Payment ka tarika chuniye</h2>
+    <label class="pay-opt" id="p-upi"><input type="radio" name="pay" onchange="pickPay('UPI')"> UPI</label>
+    <div id="qrBox" class="hidden" style="text-align:center">
+      <img id="qr" alt="UPI QR">
+      <p class="msg" id="upiInfo"></p>
+    </div>
+    <label class="pay-opt" id="p-cod"><input type="radio" name="pay" onchange="pickPay('Cash on Delivery')"> Cash on Delivery</label>
+    <label class="pay-opt" id="p-net"><input type="radio" name="pay" onchange="pickPay('Net Banking')"> Net Banking</label>
+    <p class="msg" id="netNote" style="display:none"></p>
+    <button id="confirmBtn" class="green" style="width:100%;margin-top:14px" onclick="confirmOrder()" disabled>Order confirm karo</button>
+  </div>
+
+  <div class="card hidden" id="successCard">
+    <div class="success">
+      <h3>✅ Order place ho gaya!</h3>
+      <p>Aapka order restaurant ko WhatsApp par bhej diya gaya hai.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rating & Review</h2>
+    <div id="avgBox" class="msg"></div>
+    <div class="stars" id="stars">
+      <span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span>
+    </div>
+    <input id="rName" placeholder="Aapka naam">
+    <textarea id="rText" rows="3" placeholder="Khane ke baare me likhiye..."></textarea>
+    <button style="width:100%;margin-top:10px" onclick="submitReview()">Review submit karo</button>
+    <div class="msg" id="rMsg"></div>
+    <div id="reviewList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card hidden" id="adminCard">
+    <h2>Owner Panel</h2>
+    <input id="iName" placeholder="Item ka naam">
+    <div class="row">
+      <input id="iPrice" type="number" placeholder="Price (₹)" inputmode="numeric">
+      <input id="iCat" placeholder="Category (jaise Starters)">
+    </div>
+    <select id="iVeg">
+      <option value="Yes">Veg</option>
+      <option value="No">Non-Veg</option>
+    </select>
+    <button class="light" style="width:100%;margin-top:10px" onclick="addItem()">Item add karo</button>
+    <div class="msg" id="iMsg"></div>
+    <div id="adminList" style="margin-top:10px"></div>
+  </div>
+
+</main>
+
+<div id="bar" class="hidden">
+  <span id="barText"></span>
+  <button class="small" onclick="document.getElementById('cartItems').scrollIntoView({behavior:'smooth'})">Cart dekho</button>
+</div>
+
+<script>
+// ============ SETTINGS ============
+const CONFIG = {
+  RESTAURANT_NAME: "Mera Restaurant",
+  INFO: "Open 11 AM – 11 PM",
+  SHEET_ID: "PASTE_YOUR_SHEET_ID",
+  APPS_SCRIPT_URL: "PASTE_APPS_SCRIPT_WEB_APP_URL",
+  WHATSAPP_NUMBER: "919999999999",     // country code ke saath, bina + ke
+  UPI_ID: "restaurant@upi",
+  UPI_NAME: "Mera Restaurant",
+  NET_BANKING_NOTE: "Net banking ke liye order confirm karne ke baad owner aapko bank details WhatsApp par bhejega."
+};
+// ==================================
+
+const IS_ADMIN = new URLSearchParams(location.search).get("admin") === "1";
+let menu = [], reviews = [], cart = {}, filter = "all", payMode = "", rating = 0, adminPin = "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+async function sheetRows(tab) {
+  const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("Sheet nahi khuli. Sharing check karo.");
+  const [, ...data] = parseCSV(await res.text());
+  return data;
+}
+
+async function loadAll() {
+  const [m, r] = await Promise.all([sheetRows("Menu"), sheetRows("Reviews").catch(() => [])]);
+  menu = m.map((x, i) => ({
+    id: i + 2,                          // sheet ki row number = id
+    name: (x[0] || "").trim(),
+    cat: (x[1] || "Other").trim(),
+    price: Number(x[2]) || 0,
+    available: (x[3] || "").trim().toLowerCase() === "yes",
+    type: (x[4] || "").trim().toLowerCase() === "yes" ? "veg" : "nonveg"
+  })).filter(x => x.name);
+  reviews = r.filter(x => x[1]).map(x => ({ name: x[1], rating: Number(x[2]) || 0, text: x[3] || "", date: x[0] || "" })).reverse();
+  renderAll();
+}
+
+function renderAll() {
+  $("restName").textContent = CONFIG.RESTAURANT_NAME;
+  $("headerInfo").textContent = CONFIG.INFO;
+  $("netNote").textContent = CONFIG.NET_BANKING_NOTE;
+  renderMenu(); renderCart(); renderReviews();
+  if (IS_ADMIN && adminPin) renderAdmin();
+}
+
+// ---------- MENU ----------
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  renderMenu();
+}
+
+function renderMenu() {
+  const list = menu.filter(d => filter === "all" || d.type === filter);
+  $("menu").innerHTML = list.length ? list.map(d => `
+    <div class="dish ${d.available ? "" : "off"}">
+      <div>
+        <div class="dname">
+          <span class="tag ${d.type}"><i></i></span>${esc(d.name)}
+        </div>
+        <div class="dcat">${esc(d.cat)}${d.available ? "" : " · Abhi available nahi"}</div>
+        <div class="dprice">₹${d.price}</div>
+      </div>
+      ${d.available ? `
+      <div class="qty">
+        ${cart[d.id] ? `<button class="light" onclick="change(${d.id},-1)">−</button><span>${cart[d.id]}</span>` : ""}
+        <button onclick="change(${d.id},1)">${cart[d.id] ? "+" : "Add"}</button>
+      </div>` : ""}
+    </div>`).join("") : `<p class="msg">Is filter me koi item nahi hai.</p>`;
+}
+
+function change(id, d) {
+  const item = menu.find(x => x.id === id);
+  if (!item || !item.available) return;
+  const q = (cart[id] || 0) + d;
+  if (q <= 0) delete cart[id]; else cart[id] = q;
+  renderMenu(); renderCart();
+}
+
+// ---------- CART ----------
+function cartIds() { return Object.keys(cart).map(Number).filter(id => menu.some(x => x.id === id)); }
+
+function cartTotal() {
+  return cartIds().reduce((s, id) => s + menu.find(x => x.id === id).price * cart[id], 0);
+}
+
+function renderCart() {
+  const ids = cartIds();
+  const count = ids.reduce((s, id) => s + cart[id], 0);
+  const total = cartTotal();
+  $("cartItems").innerHTML = ids.length ? ids.map(id => {
+    const d = menu.find(x => x.id === id);
+    return `<div class="cart-line"><span>${esc(d.name)} × ${cart[id]}</span><span>₹${d.price * cart[id]}</span></div>`;
+  }).join("") : `<p class="msg">Cart khali hai. Upar se items add karo.</p>`;
+  $("cartTotal").innerHTML = ids.length ? `<span>Total</span><span>₹${total}</span>` : "";
+  $("tableBox").classList.toggle("hidden", !ids.length);
+  $("orderBtn").disabled = !ids.length;
+  $("bar").classList.toggle("hidden", !ids.length);
+  $("barText").textContent = `${count} items · ₹${total}`;
+}
+
+// ---------- ORDER + PAYMENT ----------
+function startOrder() {
+  if (!$("tableNo").value.trim()) return alert("Pehle table number daalo.");
+  $("payCard").classList.remove("hidden");
+  $("payCard").scrollIntoView({ behavior: "smooth" });
+}
+
+function pickPay(mode) {
+  payMode = mode;
+  ["p-upi", "p-cod", "p-net"].forEach((id, i) => $(id).classList.toggle("sel", ["UPI", "Cash on Delivery", "Net Banking"][i] === mode));
+  const total = cartTotal();
+  const isUPI = mode === "UPI";
+  $("qrBox").classList.toggle("hidden", !isUPI);
+  $("netNote").style.display = mode === "Net Banking" ? "block" : "none";
+  if (isUPI) {
+    const upi = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${total}&cu=INR`;
+    $("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upi)}`;
+    $("upiInfo").textContent = `Scan karke ₹${total} pay karo · UPI ID: ${CONFIG.UPI_ID}`;
+  }
+  $("confirmBtn").disabled = false;
+}
+
+function confirmOrder() {
+  if (!payMode) return alert("Payment ka tarika chuniye.");
+  const table = $("tableNo").value.trim();
+  const ids = cartIds();
+  const total = cartTotal();
+  const lines = ids.map(id => {
+    const d = menu.find(x => x.id === id);
+    return `• ${d.name} x${cart[id]} = ₹${d.price * cart[id]}`;
+  }).join("\n");
+
+  const msg = `🧾 *Naya Order - ${CONFIG.RESTAURANT_NAME}*\n*Table No: ${table}*\n\n${lines}\n\n*Total: ₹${total}*\nPayment: ${payMode}`;
+  window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+
+  // Order ko Sheet me bhi save karo
+  sendToSheet({ action: "order", table, items: ids.map(id => `${menu.find(x => x.id === id).name} x${cart[id]}`).join(", "), total, payment: payMode });
+
+  cart = {}; payMode = "";
+  $("tableNo").value = "";
+  document.querySelectorAll('input[name="pay"]').forEach(r => r.checked = false);
+  ["p-upi", "p-cod", "p-net"].forEach(i => $(i).classList.remove("sel"));
+  $("qrBox").classList.add("hidden");
+  $("netNote").style.display = "none";
+  $("confirmBtn").disabled = true;
+  $("payCard").classList.add("hidden");
+  $("successCard").classList.remove("hidden");
+  renderMenu(); renderCart();
+  $("successCard").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---------- REVIEWS ----------
+document.querySelectorAll("#stars span").forEach(s => {
+  s.addEventListener("click", () => {
+    rating = Number(s.dataset.s);
+    document.querySelectorAll("#stars span").forEach(x => x.classList.toggle("on", Number(x.dataset.s) <= rating));
+  });
+});
+
+async function submitReview() {
+  const name = $("rName").value.trim() || "Customer";
+  const text = $("rText").value.trim();
+  if (!rating) return $("rMsg").textContent = "Pehle star rating chuniye.";
+  if (!text) return $("rMsg").textContent = "Review likhiye.";
+  await sendToSheet({ action: "review", name, rating, comment: text });
+  rating = 0; $("rName").value = ""; $("rText").value = "";
+  document.querySelectorAll("#stars span").forEach(x => x.classList.remove("on"));
+  $("rMsg").textContent = "Dhanyavaad! Review save ho raha hai...";
+  setTimeout(() => { $("rMsg").textContent = "Review save ho gaya."; loadAll(); }, 2000);
+}
+
+function renderReviews() {
+  if (!reviews.length) $("avgBox").textContent = "Abhi koi review nahi.";
+  else {
+    const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
+    $("avgBox").textContent = `⭐ ${avg.toFixed(1)} / 5 (${reviews.length} reviews)`;
+  }
+  $("reviewList").innerHTML = reviews.map(r => `
+    <div class="review">
+      <b>${esc(r.name)}</b> <span style="color:#f5a623">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+      <div>${esc(r.text)}</div>
+    </div>`).join("");
+}
+
+// ---------- SHEET WRITES (Apps Script) ----------
+async function sendToSheet(payload) {
+  if (!CONFIG.APPS_SCRIPT_URL.startsWith("http")) { alert("APPS_SCRIPT_URL set nahi hai."); return false; }
+  if (payload.action !== "review" && payload.action !== "order") payload.pin = adminPin;
+  try {
+    await fetch(CONFIG.APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+    return true;
+  } catch (e) { alert("Save fail hua: " + e.message); return false; }
+}
+
+// ---------- OWNER PANEL (?admin=1) ----------
+function openAdmin() {
+  const pin = prompt("Owner PIN daalo:");
+  if (!pin) return;
+  adminPin = pin;
+  $("adminCard").classList.remove("hidden");
+  renderAdmin();
+}
+
+function renderAdmin() {
+  $("adminList").innerHTML = menu.map(d => `
+    <div class="adm">
+      <span><b>${esc(d.name)}</b> · ₹${d.price}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="small ${d.available ? "light" : "green"}" onclick="toggleAvail(${d.id}, ${d.available})">${d.available ? "Band karo" : "Chalu karo"}</button>
+        <button class="small light" onclick="editPrice(${d.id}, ${d.price})">Price</button>
+        <button class="small" onclick="removeItem(${d.id}, '${esc(d.name).replace(/'/g, "")}')">Hatao</button>
+      </div>
+    </div>`).join("");
+}
+
+async function addItem() {
+  const name = $("iName").value.trim();
+  const price = Number($("iPrice").value);
+  if (!name || !price) return $("iMsg").textContent = "Naam aur price dono bharo.";
+  await sendToSheet({ action: "add", item: name, category: $("iCat").value.trim() || "Other", price, veg: $("iVeg").value === "Yes", available: true });
+  $("iName").value = ""; $("iPrice").value = ""; $("iCat").value = "";
+  $("iMsg").textContent = "Item add ho raha hai...";
+  setTimeout(() => { $("iMsg").textContent = "Item add ho gaya."; loadAll(); }, 2000);
+}
+
+async function toggleAvail(id, current) {
+  await sendToSheet({ action: "update", row: id, field: "available", value: current ? "No" : "Yes" });
+  setTimeout(loadAll, 2000);
+}
+
+async function editPrice(id, current) {
+  const p = prompt("Naya price (₹):", current);
+  if (p === null || isNaN(Number(p))) return;
+  await sendToSheet({ action: "update", row: id, field: "price", value: Number(p) });
+  setTimeout(loadAll, 2000);
+}
+
+async function removeItem(id, name) {
+  if (!confirm(`"${name}" menu se hatana hai?`)) return;
+  delete cart[id];
+  await sendToSheet({ action: "delete", row: id });
+  setTimeout(loadAll, 2000);
+}
+
+loadAll().catch(e => $("menu").innerHTML = `<p class="msg">Error: ${esc(e.message)}</p>`);
+if (IS_ADMIN) openAdmin();
+</script>
+</body>
+</html>
