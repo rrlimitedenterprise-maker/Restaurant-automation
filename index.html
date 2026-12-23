@@ -1,414 +1,238 @@
-<!DOCTYPE html>
-<html lang="hi">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restaurant Order</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f7f4ef; color: #222; padding-bottom: 110px; }
-  header { background: linear-gradient(135deg, #c0392b, #e67e22); color: #fff; padding: 22px 16px; text-align: center; }
-  header h1 { margin: 0; font-size: 24px; }
-  header p { margin: 6px 0 0; opacity: .9; font-size: 14px; }
-  main { max-width: 680px; margin: auto; padding: 14px; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px #0001; }
-  h2 { margin: 0 0 12px; font-size: 18px; color: #c0392b; }
-  input, select, textarea { width: 100%; padding: 12px; font-size: 15px; border: 1px solid #ddd; border-radius: 10px; margin-top: 8px; font-family: inherit; }
-  textarea { resize: vertical; }
-  button { border: 0; border-radius: 10px; padding: 11px 16px; font-size: 15px; cursor: pointer; background: #c0392b; color: #fff; font-weight: 600; }
-  button.light { background: #f0ebe4; color: #333; }
-  button.green { background: #2da44e; }
-  button.small { padding: 6px 12px; font-size: 13px; }
-  button:disabled { background: #bbb; cursor: not-allowed; }
-  .filters { display: flex; gap: 8px; margin-bottom: 12px; }
-  .filters button { flex: 1; }
-  .filters button.active { background: #222; color: #fff; }
-  .dish { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; }
-  .dish:last-child { border-bottom: 0; }
-  .dish.off { opacity: .5; }
-  .dname { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-  .dcat { font-size: 12px; color: #888; margin-top: 2px; }
-  .dprice { font-weight: 700; margin-top: 4px; }
-  .tag { width: 14px; height: 14px; border: 2px solid; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .tag i { width: 7px; height: 7px; border-radius: 50%; }
-  .veg { border-color: #2da44e; } .veg i { background: #2da44e; }
-  .nonveg { border-color: #d1242f; } .nonveg i { background: #d1242f; }
-  .qty { display: flex; align-items: center; gap: 8px; }
-  .qty span { min-width: 18px; text-align: center; font-weight: 700; }
-  .qty button { padding: 6px 12px; }
-  .row { display: flex; gap: 8px; }
-  .row > * { flex: 1; }
-  .cart-line { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
-  .total { font-size: 18px; font-weight: 700; margin-top: 10px; display: flex; justify-content: space-between; }
-  .hidden { display: none !important; }
-  .pay-opt { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #ddd; border-radius: 10px; margin-top: 8px; cursor: pointer; }
-  .pay-opt input { width: auto; margin: 0; }
-  .pay-opt.sel { border-color: #c0392b; background: #fdf1ef; }
-  #qr { display: block; margin: 12px auto; width: 200px; height: 200px; border-radius: 10px; border: 1px solid #ddd; }
-  .stars { font-size: 34px; color: #ccc; cursor: pointer; user-select: none; text-align: center; }
-  .stars span.on { color: #f5a623; }
-  .review { padding: 10px 0; border-bottom: 1px solid #eee; font-size: 14px; }
-  .msg { font-size: 14px; color: #555; margin-top: 8px; min-height: 18px; text-align: center; }
-  .adm { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; flex-wrap: wrap; }
-  #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #222; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
-  .success { text-align: center; padding: 20px; }
-  .success h3 { color: #2da44e; margin: 0 0 6px; }
+*{box-sizing:border-box;margin:0}
+body{font-family:Outfit,sans-serif;background:#fff8f2;color:#231a12;padding-bottom:90px}
+header{background:linear-gradient(110deg,#b8431a,#d98a20);color:#fff;text-align:center;padding:28px 16px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;position:sticky;top:0;background:#fff8f2}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid #eaded2;background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav button{color:#b8431a;font-weight:600}
+main{max-width:560px;margin:auto;padding:0 14px}
+h2{margin:18px 0 6px;font-size:1.15rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed #e4d6c8}
+.off{opacity:.45}
+#bar,#send{position:fixed;left:14px;right:14px;bottom:14px;background:#14803c;color:#fff;border:0;padding:15px;font-weight:600;max-width:560px;margin:auto}
+#send,.go{width:100%;margin-top:12px;background:#22b455;color:#fff;border:0;padding:16px;font-weight:600}
+dialog{width:100%;max-width:560px;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:20px;max-height:90vh;color:inherit}
+dialog::backdrop{background:#0007}
+label{display:block;margin:14px 0 5px;color:#6d6056}
+input[type=text],input[type=tel],textarea{width:100%;padding:13px;border:1px solid #eaded2;border-radius:12px;background:#fcf6f0}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick .on{background:#231a12;color:#fff}
+#err{color:#b3261e;margin-top:10px}
+[hidden]{display:none!important}
+header h1{font-weight:800}
+nav button{background:#fdeee2;border:0;padding:12px 20px}
+dialog h2{margin:0;font-size:1.5rem}
+#close{border:0;font-size:1.5rem}
+#type button{flex:1;padding:14px 6px}
+#send{background:#22b455;font-size:1.15rem;padding:18px;border-radius:18px}
+#ratepage h2{margin-top:0}#ratepage button{margin-top:10px}
+#stars button{border:0;background:none;font-size:2rem;padding:4px;color:#d98a20}
+#qr{background:#fff;padding:12px;width:fit-content}
+#upi{margin-top:12px}
 </style>
 </head>
 <body>
+<header><h1 id="name">Loading menu…</h1><p id="tag"></p></header>
+<nav id="tabs"></nav>
+<main id="menu"></main>
 
-<header>
-  <h1 id="restName"></h1>
-  <p id="headerInfo"></p>
-</header>
+<button id="bar" hidden></button>
 
-<main>
+<dialog id="cart">
+  <div class="row"><h2>🛒 Your Order</h2><button id="close">✕</button></div>
+  <div id="items"></div>
+  <label>Your name *</label><input type="text" id="cname">
+  <label>Order type</label><div class="pick" id="type"></div>
+  <div id="tbox"><label>Table number *</label><input type="text" id="table" inputmode="numeric" placeholder="Enter table number"></div>
+  <div id="abox" hidden><label>Delivery address *</label><textarea id="addr"></textarea></div>
+  <label>Phone</label><input type="tel" id="phone" placeholder="98xxxxxxxx">
+  
+  
+  <label>Note</label><textarea id="note" placeholder="Less spicy, extra chutney…"></textarea>
+  <p id="err"></p>
+  <button id="next" class="go">Continue to payment</button>
+  
+</dialog>
 
-  <div class="card">
-    <h2>Menu</h2>
-    <div class="filters">
-      <button class="light active" data-f="all" onclick="setFilter('all')">Sab</button>
-      <button class="light" data-f="veg" onclick="setFilter('veg')">Veg</button>
-      <button class="light" data-f="nonveg" onclick="setFilter('nonveg')">Non-Veg</button>
-    </div>
-    <div id="menu"><p class="msg">Menu load ho raha hai...</p></div>
-  </div>
+<dialog id="paypage">
+  <div class="row"><h2>💳 Payment</h2><button id="back">Back</button></div>
+  <h2 id="amount"></h2>
+  <div id="paybox"><label>Payment</label><div class="pick" id="pay"></div></div>
+  <div id="upi" hidden><p>Scan to pay, or <a id="upilink">open your UPI app</a></p><div id="qr"></div></div>
+  <p id="perr"></p>
+  <button id="send">📲 Order on WhatsApp</button>
+</dialog>
 
-  <div class="card">
-    <h2>Aapka Cart</h2>
-    <div id="cartItems"></div>
-    <div class="total" id="cartTotal"></div>
-    <div id="tableBox" class="hidden">
-      <input id="tableNo" type="number" min="1" placeholder="Table number daalo" inputmode="numeric">
-    </div>
-    <button id="orderBtn" class="green" style="width:100%;margin-top:12px" onclick="startOrder()" disabled>Order place karo</button>
-  </div>
+<dialog id="donepage"><h2>✅ Order placed</h2><p id="summary"></p><p>Please tap <b>Send</b> in WhatsApp so the restaurant receives it.</p>
+<a id="again">Open WhatsApp again</a><button id="torate" class="go">Rate your experience</button></dialog>
 
-  <div class="card hidden" id="payCard">
-    <h2>Payment ka tarika chuniye</h2>
-    <label class="pay-opt" id="p-upi"><input type="radio" name="pay" onchange="pickPay('UPI')"> UPI</label>
-    <div id="qrBox" class="hidden" style="text-align:center">
-      <img id="qr" alt="UPI QR">
-      <p class="msg" id="upiInfo"></p>
-    </div>
-    <label class="pay-opt" id="p-cod"><input type="radio" name="pay" onchange="pickPay('Cash on Delivery')"> Cash on Delivery</label>
-    <label class="pay-opt" id="p-net"><input type="radio" name="pay" onchange="pickPay('Net Banking')"> Net Banking</label>
-    <p class="msg" id="netNote" style="display:none"></p>
-    <button id="confirmBtn" class="green" style="width:100%;margin-top:14px" onclick="confirmOrder()" disabled>Order confirm karo</button>
-  </div>
+<dialog id="ratepage"><h2>Rate your experience</h2><div id="stars"></div>
+<textarea id="rtext" placeholder="Write your review"></textarea><p id="rerr"></p><button id="rsend">Send review on WhatsApp</button><button id="skip">Close</button></dialog>
 
-  <div class="card hidden" id="successCard">
-    <div class="success">
-      <h3>✅ Order place ho gaya!</h3>
-      <p>Aapka order restaurant ko WhatsApp par bhej diya gaya hai.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Rating & Review</h2>
-    <div id="avgBox" class="msg"></div>
-    <div class="stars" id="stars">
-      <span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span>
-    </div>
-    <input id="rName" placeholder="Aapka naam">
-    <textarea id="rText" rows="3" placeholder="Khane ke baare me likhiye..."></textarea>
-    <button style="width:100%;margin-top:10px" onclick="submitReview()">Review submit karo</button>
-    <div class="msg" id="rMsg"></div>
-    <div id="reviewList" style="margin-top:10px"></div>
-  </div>
-
-  <div class="card hidden" id="adminCard">
-    <h2>Owner Panel</h2>
-    <input id="iName" placeholder="Item ka naam">
-    <div class="row">
-      <input id="iPrice" type="number" placeholder="Price (₹)" inputmode="numeric">
-      <input id="iCat" placeholder="Category (jaise Starters)">
-    </div>
-    <select id="iVeg">
-      <option value="Yes">Veg</option>
-      <option value="No">Non-Veg</option>
-    </select>
-    <button class="light" style="width:100%;margin-top:10px" onclick="addItem()">Item add karo</button>
-    <div class="msg" id="iMsg"></div>
-    <div id="adminList" style="margin-top:10px"></div>
-  </div>
-
-</main>
-
-<div id="bar" class="hidden">
-  <span id="barText"></span>
-  <button class="small" onclick="document.getElementById('cartItems').scrollIntoView({behavior:'smooth'})">Cart dekho</button>
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-// ============ SETTINGS ============
-const CONFIG = {
-  RESTAURANT_NAME: "Mera Restaurant",
-  INFO: "Open 11 AM – 11 PM",
-  SHEET_ID: "PASTE_YOUR_SHEET_ID",
-  APPS_SCRIPT_URL: "PASTE_APPS_SCRIPT_WEB_APP_URL",
-  WHATSAPP_NUMBER: "919999999999",     // country code ke saath, bina + ke
-  UPI_ID: "restaurant@upi",
-  UPI_NAME: "Mera Restaurant",
-  NET_BANKING_NOTE: "Net banking ke liye order confirm karne ke baad owner aapko bank details WhatsApp par bhejega."
-};
-// ==================================
+const SHEET='1M4SWAMmyDZ2WI5MrRcEJaBQSDkuyd3NOxqGph-aPfZ4';
+const UPI_ID=''; // your UPI ID, e.g. name@bank
+const WHATSAPP='91XXXXXXXXXX'; // your number with 91
+const $=id=>document.getElementById(id);
+const S={}, qty={};
+let items=[], type='Dine-in', pay='Cash';
 
-const IS_ADMIN = new URLSearchParams(location.search).get("admin") === "1";
-let menu = [], reviews = [], cart = {}, filter = "all", payMode = "", rating = 0, adminPin = "";
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function parseCSV(text) {
-  const rows = []; let row = [], cell = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (q) {
-      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
-      else cell += ch;
-    } else {
-      if (ch === '"') q = true;
-      else if (ch === ",") { row.push(cell); cell = ""; }
-      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-      else if (ch !== "\r") cell += ch;
-    }
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-
-async function sheetRows(tab) {
-  const url = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error("Sheet nahi khuli. Sharing check karo.");
-  const [, ...data] = parseCSV(await res.text());
-  return data;
-}
-
-async function loadAll() {
-  const [m, r] = await Promise.all([sheetRows("Menu"), sheetRows("Reviews").catch(() => [])]);
-  menu = m.map((x, i) => ({
-    id: i + 2,                          // sheet ki row number = id
-    name: (x[0] || "").trim(),
-    cat: (x[1] || "Other").trim(),
-    price: Number(x[2]) || 0,
-    available: (x[3] || "").trim().toLowerCase() === "yes",
-    type: (x[4] || "").trim().toLowerCase() === "yes" ? "veg" : "nonveg"
-  })).filter(x => x.name);
-  reviews = r.filter(x => x[1]).map(x => ({ name: x[1], rating: Number(x[2]) || 0, text: x[3] || "", date: x[0] || "" })).reverse();
-  renderAll();
-}
-
-function renderAll() {
-  $("restName").textContent = CONFIG.RESTAURANT_NAME;
-  $("headerInfo").textContent = CONFIG.INFO;
-  $("netNote").textContent = CONFIG.NET_BANKING_NOTE;
-  renderMenu(); renderCart(); renderReviews();
-  if (IS_ADMIN && adminPin) renderAdmin();
-}
-
-// ---------- MENU ----------
-function setFilter(f) {
-  filter = f;
-  document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.dataset.f === f));
-  renderMenu();
-}
-
-function renderMenu() {
-  const list = menu.filter(d => filter === "all" || d.type === filter);
-  $("menu").innerHTML = list.length ? list.map(d => `
-    <div class="dish ${d.available ? "" : "off"}">
-      <div>
-        <div class="dname">
-          <span class="tag ${d.type}"><i></i></span>${esc(d.name)}
-        </div>
-        <div class="dcat">${esc(d.cat)}${d.available ? "" : " · Abhi available nahi"}</div>
-        <div class="dprice">₹${d.price}</div>
-      </div>
-      ${d.available ? `
-      <div class="qty">
-        ${cart[d.id] ? `<button class="light" onclick="change(${d.id},-1)">−</button><span>${cart[d.id]}</span>` : ""}
-        <button onclick="change(${d.id},1)">${cart[d.id] ? "+" : "Add"}</button>
-      </div>` : ""}
-    </div>`).join("") : `<p class="msg">Is filter me koi item nahi hai.</p>`;
-}
-
-function change(id, d) {
-  const item = menu.find(x => x.id === id);
-  if (!item || !item.available) return;
-  const q = (cart[id] || 0) + d;
-  if (q <= 0) delete cart[id]; else cart[id] = q;
-  renderMenu(); renderCart();
-}
-
-// ---------- CART ----------
-function cartIds() { return Object.keys(cart).map(Number).filter(id => menu.some(x => x.id === id)); }
-
-function cartTotal() {
-  return cartIds().reduce((s, id) => s + menu.find(x => x.id === id).price * cart[id], 0);
-}
-
-function renderCart() {
-  const ids = cartIds();
-  const count = ids.reduce((s, id) => s + cart[id], 0);
-  const total = cartTotal();
-  $("cartItems").innerHTML = ids.length ? ids.map(id => {
-    const d = menu.find(x => x.id === id);
-    return `<div class="cart-line"><span>${esc(d.name)} × ${cart[id]}</span><span>₹${d.price * cart[id]}</span></div>`;
-  }).join("") : `<p class="msg">Cart khali hai. Upar se items add karo.</p>`;
-  $("cartTotal").innerHTML = ids.length ? `<span>Total</span><span>₹${total}</span>` : "";
-  $("tableBox").classList.toggle("hidden", !ids.length);
-  $("orderBtn").disabled = !ids.length;
-  $("bar").classList.toggle("hidden", !ids.length);
-  $("barText").textContent = `${count} items · ₹${total}`;
-}
-
-// ---------- ORDER + PAYMENT ----------
-function startOrder() {
-  if (!$("tableNo").value.trim()) return alert("Pehle table number daalo.");
-  $("payCard").classList.remove("hidden");
-  $("payCard").scrollIntoView({ behavior: "smooth" });
-}
-
-function pickPay(mode) {
-  payMode = mode;
-  ["p-upi", "p-cod", "p-net"].forEach((id, i) => $(id).classList.toggle("sel", ["UPI", "Cash on Delivery", "Net Banking"][i] === mode));
-  const total = cartTotal();
-  const isUPI = mode === "UPI";
-  $("qrBox").classList.toggle("hidden", !isUPI);
-  $("netNote").style.display = mode === "Net Banking" ? "block" : "none";
-  if (isUPI) {
-    const upi = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${total}&cu=INR`;
-    $("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upi)}`;
-    $("upiInfo").textContent = `Scan karke ₹${total} pay karo · UPI ID: ${CONFIG.UPI_ID}`;
-  }
-  $("confirmBtn").disabled = false;
-}
-
-function confirmOrder() {
-  if (!payMode) return alert("Payment ka tarika chuniye.");
-  const table = $("tableNo").value.trim();
-  const ids = cartIds();
-  const total = cartTotal();
-  const lines = ids.map(id => {
-    const d = menu.find(x => x.id === id);
-    return `• ${d.name} x${cart[id]} = ₹${d.price * cart[id]}`;
-  }).join("\n");
-
-  const msg = `🧾 *Naya Order - ${CONFIG.RESTAURANT_NAME}*\n*Table No: ${table}*\n\n${lines}\n\n*Total: ₹${total}*\nPayment: ${payMode}`;
-  window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-
-  // Order ko Sheet me bhi save karo
-  sendToSheet({ action: "order", table, items: ids.map(id => `${menu.find(x => x.id === id).name} x${cart[id]}`).join(", "), total, payment: payMode });
-
-  cart = {}; payMode = "";
-  $("tableNo").value = "";
-  document.querySelectorAll('input[name="pay"]').forEach(r => r.checked = false);
-  ["p-upi", "p-cod", "p-net"].forEach(i => $(i).classList.remove("sel"));
-  $("qrBox").classList.add("hidden");
-  $("netNote").style.display = "none";
-  $("confirmBtn").disabled = true;
-  $("payCard").classList.add("hidden");
-  $("successCard").classList.remove("hidden");
-  renderMenu(); renderCart();
-  $("successCard").scrollIntoView({ behavior: "smooth" });
-}
-
-// ---------- REVIEWS ----------
-document.querySelectorAll("#stars span").forEach(s => {
-  s.addEventListener("click", () => {
-    rating = Number(s.dataset.s);
-    document.querySelectorAll("#stars span").forEach(x => x.classList.toggle("on", Number(x.dataset.s) <= rating));
+function load(tab){
+  return new Promise((ok,no)=>{
+    const fn='cb_'+tab, s=document.createElement('script');
+    const t=setTimeout(no,10000);
+    window[fn]=r=>{clearTimeout(t); r.status==='error'?no():ok(r.table.rows.map(x=>x.c.map(c=>c?String(c.f??c.v??'').trim():'')))};
+    s.onerror=no;
+    s.src=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?sheet=${tab}&headers=1&tqx=responseHandler:${fn}`;
+    document.body.append(s);
   });
-});
-
-async function submitReview() {
-  const name = $("rName").value.trim() || "Customer";
-  const text = $("rText").value.trim();
-  if (!rating) return $("rMsg").textContent = "Pehle star rating chuniye.";
-  if (!text) return $("rMsg").textContent = "Review likhiye.";
-  await sendToSheet({ action: "review", name, rating, comment: text });
-  rating = 0; $("rName").value = ""; $("rText").value = "";
-  document.querySelectorAll("#stars span").forEach(x => x.classList.remove("on"));
-  $("rMsg").textContent = "Dhanyavaad! Review save ho raha hai...";
-  setTimeout(() => { $("rMsg").textContent = "Review save ho gaya."; loadAll(); }, 2000);
 }
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+const chosen=()=>items.map((it,i)=>({...it,n:qty[i]||0})).filter(x=>x.n);
+const total=()=>chosen().reduce((a,x)=>a+x.n*x.price,0);
+const isOpen=()=>(S['Restaurant open']||'').toLowerCase()!=='no';
 
-function renderReviews() {
-  if (!reviews.length) $("avgBox").textContent = "Abhi koi review nahi.";
-  else {
-    const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
-    $("avgBox").textContent = `⭐ ${avg.toFixed(1)} / 5 (${reviews.length} reviews)`;
-  }
-  $("reviewList").innerHTML = reviews.map(r => `
-    <div class="review">
-      <b>${esc(r.name)}</b> <span style="color:#f5a623">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
-      <div>${esc(r.text)}</div>
-    </div>`).join("");
+function stepper(i){
+  const w=el('span','');
+  const add=d=>{qty[i]=Math.max(0,(qty[i]||0)+d);draw()};
+  const b=(t,d)=>{const x=el('button',t);x.onclick=()=>add(d);return x};
+  if(qty[i]) w.append(b('−',-1),' '+qty[i]+' ',b('+',1)); else w.append(b('Add',1));
+  return w;
 }
-
-// ---------- SHEET WRITES (Apps Script) ----------
-async function sendToSheet(payload) {
-  if (!CONFIG.APPS_SCRIPT_URL.startsWith("http")) { alert("APPS_SCRIPT_URL set nahi hai."); return false; }
-  if (payload.action !== "review" && payload.action !== "order") payload.pin = adminPin;
-  try {
-    await fetch(CONFIG.APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
-    return true;
-  } catch (e) { alert("Save fail hua: " + e.message); return false; }
+function draw(){
+  $('menu').textContent='';$('tabs').textContent='';
+  [...new Set(items.map(x=>x.cat))].forEach((c,k)=>{
+    const h=el('h2',c);h.id='c'+k;$('menu').append(h);
+    const t=el('button',c);t.onclick=()=>h.scrollIntoView({behavior:'smooth'});$('tabs').append(t);
+    items.forEach((it,i)=>{
+      if(it.cat!==c)return;
+      const r=el('div','',it.ok?'row':'row off');
+      r.append(el('span',`${it.emoji} ${it.name}, ₹${it.price}`), it.ok&&isOpen()?stepper(i):el('small',it.ok?'Closed':'Sold out'));
+      $('menu').append(r);
+    });
+  });
+  const list=chosen();
+  $('bar').hidden=!list.length;
+  $('bar').textContent=`View cart: ₹${total()}`;
+  $('items').textContent='';
+  list.forEach(x=>{const r=el('div','','row');r.append(el('span',`${x.n} × ${x.name}`),el('span','₹'+x.n*x.price));$('items').append(r)});
+  const r=el('div','','row');r.append(el('b','Total'),el('b','₹'+total()));$('items').append(r);
+  upi();
 }
-
-// ---------- OWNER PANEL (?admin=1) ----------
-function openAdmin() {
-  const pin = prompt("Owner PIN daalo:");
-  if (!pin) return;
-  adminPin = pin;
-  $("adminCard").classList.remove("hidden");
-  renderAdmin();
+function upi(){
+  const on=pay==='UPI'&&!!S['UPI ID']&&total()>0;
+  $('upi').hidden=!on; $('qr').textContent='';
+  if(!on)return;
+  const link=`upi://pay?pa=${encodeURIComponent(S['UPI ID'])}&pn=${encodeURIComponent(document.title)}&am=${total()}&cu=INR`;
+  $('upilink').href=link;
+  if(window.QRCode) new QRCode($('qr'),{text:link,width:200,height:200});
 }
-
-function renderAdmin() {
-  $("adminList").innerHTML = menu.map(d => `
-    <div class="adm">
-      <span><b>${esc(d.name)}</b> · ₹${d.price}</span>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="small ${d.available ? "light" : "green"}" onclick="toggleAvail(${d.id}, ${d.available})">${d.available ? "Band karo" : "Chalu karo"}</button>
-        <button class="small light" onclick="editPrice(${d.id}, ${d.price})">Price</button>
-        <button class="small" onclick="removeItem(${d.id}, '${esc(d.name).replace(/'/g, "")}')">Hatao</button>
-      </div>
-    </div>`).join("");
+function picker(box,opts,val,set){
+  $(box).textContent='';
+  opts.forEach(o=>{const b=el('button',({'Dine-in':'🍽️ ','Takeaway':'🛍️ ','Delivery':'🛵 '}[o]||'')+o,o===val?'on':'');b.onclick=()=>{set(o);picker(box,opts,o,set)};$(box).append(b)});
 }
+picker('type',['Dine-in','Takeaway','Delivery'],type,v=>{type=v;$('tbox').hidden=v!=='Dine-in';$('abox').hidden=v!=='Delivery'});
+$('table').value=new URLSearchParams(location.search).get('table')||'';
+$('bar').onclick=()=>$('cart').showModal();
+$('close').onclick=()=>$('cart').close();
 
-async function addItem() {
-  const name = $("iName").value.trim();
-  const price = Number($("iPrice").value);
-  if (!name || !price) return $("iMsg").textContent = "Naam aur price dono bharo.";
-  await sendToSheet({ action: "add", item: name, category: $("iCat").value.trim() || "Other", price, veg: $("iVeg").value === "Yes", available: true });
-  $("iName").value = ""; $("iPrice").value = ""; $("iCat").value = "";
-  $("iMsg").textContent = "Item add ho raha hai...";
-  setTimeout(() => { $("iMsg").textContent = "Item add ho gaya."; loadAll(); }, 2000);
+let rating=0;
+function stars(){
+  $('stars').textContent='';
+  for(let n=1;n<=5;n++){const b=el('button',n<=rating?'★':'☆');b.ariaLabel=n+' stars';b.onclick=()=>{rating=n;stars()};$('stars').append(b)}
 }
+stars();
+$('rsend').onclick=()=>{
+  const num=(S['WhatsApp number']||'').replace(/\D/g,'');
+  $('rerr').textContent=!rating?'Tap a star to rate':num.length<11?'Restaurant WhatsApp number is not set':'';
+  if($('rerr').textContent)return;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Rating: ${'⭐'.repeat(rating)} (${rating}/5)\nReview: ${$('rtext').value.trim()||'-'}`)}`,'_blank');
+  $('ratepage').close();
+};
 
-async function toggleAvail(id, current) {
-  await sendToSheet({ action: "update", row: id, field: "available", value: current ? "No" : "Yes" });
-  setTimeout(loadAll, 2000);
+function check(){
+  const v=id=>$(id).value.trim();
+  return !chosen().length?'Your cart is empty':!v('cname')?'Enter your name':
+    type==='Dine-in'&&!v('table')?'Enter table number':type==='Delivery'&&!v('addr')?'Enter your address':'';
 }
+$('next').onclick=()=>{
+  $('err').textContent=check();
+  if(check())return;
+  $('cart').close(); $('amount').textContent='Total: ₹'+total(); $('perr').textContent=''; upi(); $('paypage').showModal();
+};
+$('back').onclick=()=>{$('paypage').close();$('cart').showModal()};
+$('torate').onclick=()=>{$('donepage').close();$('ratepage').showModal()};
+$('skip').onclick=()=>$('ratepage').close();
 
-async function editPrice(id, current) {
-  const p = prompt("Naya price (₹):", current);
-  if (p === null || isNaN(Number(p))) return;
-  await sendToSheet({ action: "update", row: id, field: "price", value: Number(p) });
-  setTimeout(loadAll, 2000);
+$('send').onclick=()=>{
+  const v=id=>$(id).value.trim();
+  const num=(S['WhatsApp number']||'').replace(/\D/g,'');
+  const err=!chosen().length?'Your cart is empty':!v('cname')?'Enter your name':
+    type==='Dine-in'&&!v('table')?'Enter table number':
+    type==='Delivery'&&!v('addr')?'Enter your address':
+    num.length<11?'Restaurant WhatsApp number is not set':'';
+  $('perr').textContent=err;
+  if(err)return;
+  const msg=[`*New order: ${document.title}*`,
+    ...chosen().map(x=>`${x.n} × ${x.name} = ₹${x.n*x.price}`),
+    `*Total: ₹${total()}*`,`Name: ${v('cname')}`,
+    type==='Dine-in'?`Dine-in, table ${v('table')}`:type,
+    type==='Delivery'?`Address: ${v('addr')}`:'',
+    v('phone')&&`Phone: ${v('phone')}`,
+    `Payment: ${pay}`,v('note')&&`Note: ${v('note')}`].filter(Boolean).join('\n');
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,'_blank');
+  $('summary').textContent=`Total: ₹${total()} (${pay})`;
+  $('again').href=`https://wa.me/${num}?text=${encodeURIComponent(msg)}`; $('again').target='_blank';
+  Object.keys(qty).forEach(k=>delete qty[k]); draw();
+  $('paypage').close(); $('donepage').showModal();
+};
+
+// Built-in menu: page khulte hi dikhta hai. Sheet se naya data aane par badal jata hai.
+function show(set,menu){
+  const old=items.map((it,i)=>[it.name,qty[i]||0]);
+  Object.keys(qty).forEach(k=>delete qty[k]);
+  set.forEach(r=>S[r[0]]=r[1]);
+  items=menu.filter(r=>r[0]).map(r=>({name:r[0],price:Number(r[1].replace(/[^\d.]/g,''))||0,cat:r[2]||'Menu',ok:r[3].toLowerCase()!=='no',emoji:r[4]}));
+  items.forEach((it,i)=>{const o=old.find(x=>x[0]===it.name);if(o&&it.ok)qty[i]=o[1]});
+  document.title=S['Restaurant name']||'Menu';
+  $('name').textContent='🍛 '+document.title;
+  $('tag').textContent=/dekho/.test(S['Tagline'])?'Browse the menu and order on WhatsApp':S['Tagline']||'';
+  
+  picker('pay',S['UPI ID']?['Cash','UPI']:['Cash'],pay,v=>{pay=v;upi()});
+  draw();
 }
+const rows=t=>t.trim().split('\n').map(l=>l.split('|'));
+show([['Restaurant name','Shivaji Restaurant'],['WhatsApp number',WHATSAPP],['UPI ID',UPI_ID],['Tagline','Browse the menu and order on WhatsApp']],rows(`
+Paneer Tikka|180|Starters|Yes|🧀
+Veg Manchurian|140|Starters|Yes|🥡
+French Fries|90|Starters|Yes|🍟
+Veg Momos|80|Starters|Yes|🥟
+Samosa Chaat|60|Starters|Yes|🥗
+Shahi Paneer|220|Main Course|Yes|🍛
+Dal Makhani|180|Main Course|Yes|🍲
+Mix Veg|160|Main Course|Yes|🥘
+Veg Biryani|150|Main Course|Yes|🍚
+Butter Naan|40|Main Course|Yes|🫓
+Roti|20|Main Course|Yes|🫓
+Cold Coffee|90|Drinks & Desserts|Yes|🥤
+Masala Chai|30|Drinks & Desserts|Yes|☕
+Fresh Lime Soda|60|Drinks & Desserts|Yes|🍋
+Gulab Jamun|50|Drinks & Desserts|Yes|🍮`));
 
-async function removeItem(id, name) {
-  if (!confirm(`"${name}" menu se hatana hai?`)) return;
-  delete cart[id];
-  await sendToSheet({ action: "delete", row: id });
-  setTimeout(loadAll, 2000);
-}
-
-loadAll().catch(e => $("menu").innerHTML = `<p class="msg">Error: ${esc(e.message)}</p>`);
-if (IS_ADMIN) openAdmin();
+Promise.all([load('Settings'),load('Menu')]).then(([set,menu])=>{
+  if(!/\d{11}/.test((set.find(r=>r[0]==='WhatsApp number')||[])[1]||'')) set=set.filter(r=>r[0]!=='WhatsApp number');
+  set=set.filter(r=>r[0]!=='UPI ID'||r[1]);
+  show(set,menu);
+}).catch(()=>{});
 </script>
 </body>
 </html>
