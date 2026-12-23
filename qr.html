@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menu QR maker</title>
+<style>body{font-family:sans-serif;max-width:420px;margin:auto;padding:20px;text-align:center}input,button{font:inherit;width:100%;box-sizing:border-box;padding:13px;margin-top:10px;border-radius:10px;border:1px solid #ccc}button{background:#b8431a;color:#fff;border:0}#qr img,#qr canvas{margin:20px auto 8px;max-width:100%}a{word-break:break-all;display:block;margin-top:10px}</style></head>
+<body><h2>Menu QR maker</h2>
+<input id="sheet" placeholder="Paste Google Sheet link">
+<input id="table" type="number" min="1" placeholder="Table number (optional)">
+<button id="make">Make QR</button>
+<p id="msg"></p><div id="qr"></div><a id="save" hidden>Download QR</a><a id="link" target="_blank"></a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('make').onclick=()=>{
+  const m=$('sheet').value.match(/\/spreadsheets\/d\/([\w-]{20,})/);
+  $('qr').textContent='';$('link').textContent='';$('save').hidden=true;
+  $('msg').textContent=m?'':'Paste the full Google Sheet link';
+  if(!m)return;
+  const u=new URL('index.html',location.href);
+  u.searchParams.set('sheet',m[1]);
+  if($('table').value)u.searchParams.set('table',$('table').value);
+  new QRCode($('qr'),{text:u.href,width:280,height:280,correctLevel:QRCode.CorrectLevel.M});
+  $('link').href=$('link').textContent=u.href;
+  $('save').href=$('qr').querySelector('canvas').toDataURL();
+  $('save').download='menu-qr'+($('table').value?'-table-'+$('table').value:'')+'.png';
+  $('save').hidden=false;
+};
+</script></body></html>

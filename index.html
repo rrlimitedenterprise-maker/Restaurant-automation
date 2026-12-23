@@ -79,7 +79,8 @@ dialog h2{margin:0;font-size:1.5rem}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const SHEET='1M4SWAMmyDZ2WI5MrRcEJaBQSDkuyd3NOxqGph-aPfZ4';
+const MY_SHEET='1M4SWAMmyDZ2WI5MrRcEJaBQSDkuyd3NOxqGph-aPfZ4';
+const SHEET=new URLSearchParams(location.search).get('sheet')||MY_SHEET;
 const UPI_ID=''; // your UPI ID, e.g. name@bank
 const WHATSAPP='91XXXXXXXXXX'; // your number with 91
 const $=id=>document.getElementById(id);
@@ -211,7 +212,7 @@ function show(set,menu){
   draw();
 }
 const rows=t=>t.trim().split('\n').map(l=>l.split('|'));
-show([['Restaurant name','Shivaji Restaurant'],['WhatsApp number',WHATSAPP],['UPI ID',UPI_ID],['Tagline','Browse the menu and order on WhatsApp']],rows(`
+if(SHEET===MY_SHEET) show([['Restaurant name','Shivaji Restaurant'],['WhatsApp number',WHATSAPP],['UPI ID',UPI_ID],['Tagline','Browse the menu and order on WhatsApp']],rows(`
 Paneer Tikka|180|Starters|Yes|🧀
 Veg Manchurian|140|Starters|Yes|🥡
 French Fries|90|Starters|Yes|🍟
@@ -232,7 +233,7 @@ Promise.all([load('Settings'),load('Menu')]).then(([set,menu])=>{
   if(!/\d{11}/.test((set.find(r=>r[0]==='WhatsApp number')||[])[1]||'')) set=set.filter(r=>r[0]!=='WhatsApp number');
   set=set.filter(r=>r[0]!=='UPI ID'||r[1]);
   show(set,menu);
-}).catch(()=>{});
+}).catch(()=>{if(SHEET!==MY_SHEET)$('name').textContent='Menu could not load. Check sheet sharing.'});
 </script>
 </body>
 </html>
